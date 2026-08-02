@@ -61,6 +61,27 @@ to revoke the shell instantly. Every command is audit-logged to `~/.devicebridge
 > ⚠️ With exec on and no sandbox, the agent runs commands **as you, unrestricted**. To wrap
 > them, set a sandbox command (below).
 
+### Enable screensharing + remote control (macOS / Windows)
+
+To let the agent **see your screen and move the mouse/keyboard** — take a screenshot, click,
+and type — opt in explicitly:
+
+```sh
+DEVICEBRIDGE_REMOTE_CONTROL=1 devicebridge-agent up --gateway https://gw.vivekmalipatel.com
+```
+
+This turns on `take_screenshot`, `mouse_move`, `mouse_click`, `key_tap`, `type_text`. It's a
+separate switch from `DEVICEBRIDGE_EXEC` — you can grant screen/input **without** a shell (or
+combine both). Relaunch without the flag to revoke instantly.
+
+> **macOS:** the first time, grant your terminal app **Screen Recording** *and* **Accessibility**
+> in **System Settings → Privacy & Security** — otherwise screenshots come back black and
+> mouse/keyboard input silently does nothing. **Windows:** works out of the box.
+> **Linux desktop** is not supported yet (the tools simply don't appear).
+
+> ⚠️ This is full view + control of your machine. Only enable it on a device you're actively
+> supervising.
+
 ---
 
 ## Options
@@ -71,6 +92,7 @@ to revoke the shell instantly. Every command is audit-logged to `~/.devicebridge
 | `--name <name>` | hostname | Display name → also the tool prefix (`<name>__bash`). |
 | `DEVICEBRIDGE_EXEC=1` | off | Enable the shell tools (read-only otherwise). |
 | `DEVICEBRIDGE_EXEC_SANDBOX="…"` | *(none)* | Wrap every command, e.g. `sandbox-exec -f profile.sb` (macOS), `bwrap …` (Linux), or `sudo -u dbagent` (dedicated user). |
+| `DEVICEBRIDGE_REMOTE_CONTROL=1` | off | Enable screen + input tools (`take_screenshot`, `mouse_*`, `key_tap`, `type_text`). macOS/Windows only; needs macOS Screen Recording + Accessibility. |
 | `--key-path <path>` | `~/.devicebridge/device.key` | Device identity key. |
 | `--token-store <path>` | `~/.devicebridge/token.json` | Saved login session. |
 
@@ -143,5 +165,9 @@ cosign verify-blob --certificate SHA256SUMS.pem --signature SHA256SUMS.sig SHA25
   your network / that the gateway URL is correct.
 - **Won't run on macOS ("unidentified developer")** — the pilot binary isn't notarized;
   `xattr -d com.apple.quarantine $(which devicebridge-agent)` (the installer does this for you).
+- **Screenshots come back black / clicks and typing do nothing (macOS)** — grant your terminal
+  app **Screen Recording** *and* **Accessibility** in System Settings → Privacy & Security, then
+  relaunch. Remote-control tools also only appear with `DEVICEBRIDGE_REMOTE_CONTROL=1` set, on
+  macOS/Windows (not Linux).
 - **This is not a VPN** — it makes one outbound connection + a loopback listener; it does not
   touch your routing, DNS, or existing VPNs.
