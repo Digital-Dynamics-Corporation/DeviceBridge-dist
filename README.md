@@ -11,12 +11,21 @@ cosign-signed agent binaries published by its CI.
 
 ## Install
 
+macOS / Linux:
+
 ```sh
 curl -fsSL https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/latest/download/install.sh | sh
 ```
 
-Installs `devicebridge-agent` to `/usr/local/bin` (verifies the SHA256; verifies the cosign
-signature too if `cosign` is installed). macOS/Linux (arm64 + amd64) and Windows.
+Windows (PowerShell):
+
+```powershell
+irm https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/latest/download/install.ps1 | iex
+```
+
+Installs `devicebridge-agent` (macOS/Linux: `/usr/local/bin`; Windows: `%LOCALAPPDATA%\Programs`,
+added to your user PATH). Both verify the SHA256; both verify the cosign signature too if
+`cosign` is installed. macOS/Linux (arm64 + amd64) and Windows (amd64).
 
 Check the version:
 
@@ -133,10 +142,19 @@ Re-run the installer — it always fetches the latest release:
 curl -fsSL https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/latest/download/install.sh | sh
 ```
 
+```powershell
+irm https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/latest/download/install.ps1 | iex
+```
+
 Pin or roll back to a specific version:
 
 ```sh
 curl -fsSL https://…/releases/latest/download/install.sh | sh -s -- --version v0.2.2
+```
+
+```powershell
+irm https://…/releases/latest/download/install.ps1 -OutFile install.ps1
+.\install.ps1 -Version v0.2.2
 ```
 
 After updating, restart the agent (Ctrl-C, then `up` again).
@@ -165,6 +183,9 @@ cosign verify-blob --certificate SHA256SUMS.pem --signature SHA256SUMS.sig SHA25
   your network / that the gateway URL is correct.
 - **Won't run on macOS ("unidentified developer")** — the pilot binary isn't notarized;
   `xattr -d com.apple.quarantine $(which devicebridge-agent)` (the installer does this for you).
+- **Windows SmartScreen warning on the exe** — the binary isn't Authenticode-signed yet;
+  the installer clears Mark-of-the-Web (`Unblock-File`) so it runs without the prompt, but
+  a full signed-installer build is still on the roadmap.
 - **Screenshots come back black / clicks and typing do nothing (macOS)** — grant your terminal
   app **Screen Recording** *and* **Accessibility** in System Settings → Privacy & Security, then
   relaunch. Remote-control tools also only appear with `DEVICEBRIDGE_REMOTE_CONTROL=1` set, on
