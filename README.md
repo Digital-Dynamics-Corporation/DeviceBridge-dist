@@ -51,9 +51,24 @@ What happens:
 3. The tunnel comes up and the machine's tools appear in your chat, named after the host
    (e.g. `MyLaptop__bash`, `MyLaptop__list_dir`).
 
-Leave it running (it holds the tunnel + refreshes your session automatically). To run it as
-a background service, use your OS service manager (`launchd` / `systemd`) — or just leave the
-terminal open for now.
+Leave it running (it holds the tunnel + refreshes your session automatically).
+
+To keep it running across reboots, install it as a service — run the interactive sign-in above
+once first, then:
+
+```sh
+devicebridge-agent service install --gateway https://gw.vivekmalipatel.com --roots "$HOME"
+```
+
+`service print` shows the unit or plist it would write, without writing it. Add `--exec` for the
+shell tools, `--remote-control` for screen and input, `--run-as <user>` to run as someone other
+than you, and `--hardened` for systemd sandboxing directives (not combinable with `--exec`).
+
+> ⚠️ **`service install` has no flag for SSH.** The generated unit carries `HOME`,
+> `DEVICEBRIDGE_EXEC`, `DEVICEBRIDGE_REMOTE_CONTROL` and `DEVICEBRIDGE_AUDIT_LOG` and nothing
+> else, so enabling SSH means adding `DEVICEBRIDGE_SSH` to the unit yourself — and re-running
+> `service install` regenerates the unit and **drops that edit**. Put it in a systemd drop-in
+> (`systemctl edit devicebridge-agent`) rather than the unit body if you want it to survive.
 
 ### Enable the terminal (exec)
 
@@ -218,6 +233,23 @@ irm https://…/releases/latest/download/install.ps1 -OutFile install.ps1
 ```
 
 After updating, restart the agent (Ctrl-C, then `up` again).
+
+---
+
+## Security notices
+
+Each release's notes describe what it contained; this is the short version of what matters for
+deciding whether to upgrade.
+
+| Affected | Fixed in | What |
+|---|---|---|
+| **v0.3.4 and earlier** | **v0.3.5** | A device could serve its MCP server **unauthenticated** when `DEVICEBRIDGE_MCP_AUTH_ISSUER` was unset — behind the relay vhost that is a public MCP server including `bash`. Also, device tokens carried **every** scope rather than the tool being invoked, so a `read_file` call held a token that also authorized `bash`. **Upgrade.** |
+
+Upgrading past v0.3.5 makes `DEVICEBRIDGE_MCP_AUTH_ISSUER` mandatory for environment-configured
+agents — see [Running from the environment](#running-from-the-environment-instead-of-up). Agents
+started with `devicebridge-agent up --gateway <url>` are unaffected.
+
+If you are on anything older than v0.4.0, go straight to v0.4.0 — it carries every fix above.
 
 ---
 
