@@ -91,6 +91,47 @@ combine both). Relaunch without the flag to revoke instantly.
 > ⚠️ This is full view + control of your machine. Only enable it on a device you're actively
 > supervising.
 
+### Enable SSH from a sandbox (new in v0.4.0)
+
+The agent can serve SSH to an agent sandbox — `ssh`, `scp`, `sftp` and `rsync` straight to this
+machine — over the same tunnel. No new port opens: the SSH protocol rides a CONNECT through the
+relay into an SSH server inside the agent process.
+
+It is **off unless you ask for it**, and you choose which capabilities to grant:
+
+```sh
+DEVICEBRIDGE_SSH=sftp devicebridge-agent up --gateway https://gw.vivekmalipatel.com
+```
+
+| Capability | Grants |
+|---|---|
+| `sftp` | File transfer. **Reads** are confined to `DEVICEBRIDGE_ROOTS`. **Writes** are refused entirely unless you also set `DEVICEBRIDGE_SSH_INBOX`, and then only inside that one directory. |
+| `exec` | Run a single command. |
+| `shell` | An interactive session. |
+| `forward-local` | The client may open a TCP connection **to any address this machine can reach**, including its own loopback and any private network it is on. |
+
+Combine with commas: `DEVICEBRIDGE_SSH=sftp,exec`. Relaunch without the variable to revoke
+instantly. An SSH host key is generated on first use at `~/.devicebridge/ssh_host_ed25519.key`;
+the gateway pins it, so there is no trust-on-first-use step to get wrong.
+
+Enabling `sftp` with an empty `DEVICEBRIDGE_ROOTS` is refused at startup rather than serving
+your whole filesystem.
+
+> ⚠️ **`exec` and `shell` run as the user running the agent, and are NOT confined by
+> `DEVICEBRIDGE_ROOTS`** — that setting bounds the file tools and `sftp` only. If you run the
+> agent as root, an SSH session is a root session with the run of the machine. `DEVICEBRIDGE_SSH`
+> is a separate switch from `DEVICEBRIDGE_EXEC`: SSH `exec` works even with `DEVICEBRIDGE_EXEC`
+> unset, so the read-only default above does not apply to it. Use `DEVICEBRIDGE_EXEC_SANDBOX`
+> (see Options) to wrap sessions, and prefer running the agent as a dedicated user.
+
+> ⚠️ **`forward-local` has no destination allowlist.** On a machine attached to a private
+> network or VPN, granting it makes this machine a general-purpose relay into everything it can
+> reach. Grant it only when you need it.
+
+Each session is bounded by a short-lived grant: a per-session time limit, an idle timeout, a
+concurrent-session cap, and immediate teardown if the device is revoked. Session opens, commands,
+sftp opens and forward targets are recorded in `~/.devicebridge/audit.log`.
+
 ---
 
 ## Options
@@ -102,8 +143,27 @@ combine both). Relaunch without the flag to revoke instantly.
 | `DEVICEBRIDGE_EXEC=1` | off | Enable the shell tools (read-only otherwise). |
 | `DEVICEBRIDGE_EXEC_SANDBOX="…"` | *(none)* | Wrap every command, e.g. `sandbox-exec -f profile.sb` (macOS), `bwrap …` (Linux), or `sudo -u dbagent` (dedicated user). |
 | `DEVICEBRIDGE_REMOTE_CONTROL=1` | off | Enable screen + input tools (`take_screenshot`, `mouse_*`, `key_tap`, `type_text`). macOS/Windows only; needs macOS Screen Recording + Accessibility. |
+| `DEVICEBRIDGE_SSH="sftp,exec,…"` | off | Enable SSH and pick capabilities: `sftp`, `exec`, `shell`, `forward-local`. See above. |
+| `DEVICEBRIDGE_SSH_INBOX=<dir>` | *(none)* | The one directory SSH `sftp` may write to. Unset means sftp is read-only. |
+| `DEVICEBRIDGE_SSH_MAX_SESSIONS=<n>` | `4` | Concurrent SSH sessions allowed on this device. |
+| `DEVICEBRIDGE_SSH_IDLE_TIMEOUT=<dur>` | `5m` | Close an SSH session after this long with no traffic. |
+| `DEVICEBRIDGE_SSH_HOST_KEY=<path>` | `~/.devicebridge/ssh_host_ed25519.key` | SSH host key; generated on first use. |
 | `--key-path <path>` | `~/.devicebridge/device.key` | Device identity key. |
 | `--token-store <path>` | `~/.devicebridge/token.json` | Saved login session. |
+
+`DEVICEBRIDGE_ROOTS` bounds the file tools and SSH `sftp`. It does **not** bound `bash` or SSH
+`exec`/`shell`.
+
+### Running from the environment instead of `up`
+
+`devicebridge-agent up --gateway <url>` is the supported path and needs nothing else — it
+derives its auth issuer from the gateway URL you pass.
+
+If instead you configure the agent entirely from environment variables, note that since v0.3.5
+**`DEVICEBRIDGE_MCP_AUTH_ISSUER` is required and the agent refuses to start without it.** It
+used to fall back to a weaker host-header check, which behind the relay meant an unauthenticated
+MCP server. There is no auth-off path any more. If an agent that used to start now exits with
+`missing required config`, this is why — set the variable to your gateway URL.
 
 ---
 
@@ -149,12 +209,12 @@ irm https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/l
 Pin or roll back to a specific version:
 
 ```sh
-curl -fsSL https://…/releases/latest/download/install.sh | sh -s -- --version v0.2.2
+curl -fsSL https://…/releases/latest/download/install.sh | sh -s -- --version v0.4.0
 ```
 
 ```powershell
 irm https://…/releases/latest/download/install.ps1 -OutFile install.ps1
-.\install.ps1 -Version v0.2.2
+.\install.ps1 -Version v0.4.0
 ```
 
 After updating, restart the agent (Ctrl-C, then `up` again).
@@ -167,8 +227,22 @@ Every release ships `SHA256SUMS`, `SHA256SUMS.sig`, and `SHA256SUMS.pem` (Sigsto
 signatures) plus a CycloneDX SBOM.
 
 ```sh
-cosign verify-blob --certificate SHA256SUMS.pem --signature SHA256SUMS.sig SHA256SUMS
+cosign verify-blob SHA256SUMS \
+  --signature SHA256SUMS.sig --certificate SHA256SUMS.pem \
+  --certificate-identity-regexp 'https://github.com/Digital-Dynamics-Corporation/DeviceBridge/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+Expect `Verified OK`. The two `--certificate-*` flags are required — cosign v2 refuses keyless
+verification without them, so omitting them gives you an error about identity, not a signature
+failure. Then check your binary against the verified list:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+`install.sh` does both automatically when `cosign` is on your PATH. Without cosign it verifies
+the checksum only and says so — install cosign first if you want the signature checked too.
 
 ---
 
