@@ -40,7 +40,7 @@ devicebridge-agent version
 One command — it logs you in once in your browser, then keeps the connection up:
 
 ```sh
-devicebridge-agent up --gateway https://gw.vivekmalipatel.com
+devicebridge-agent up --gateway https://gw.vectoropus.ai
 ```
 
 What happens:
@@ -57,7 +57,7 @@ To keep it running across reboots, install it as a service — run the interacti
 once first, then:
 
 ```sh
-devicebridge-agent service install --gateway https://gw.vivekmalipatel.com --roots "$HOME"
+devicebridge-agent service install --gateway https://gw.vectoropus.ai --roots "$HOME"
 ```
 
 `service print` shows the unit or plist it would write, without writing it. Add `--exec` for the
@@ -76,7 +76,7 @@ By default the device is **read-only** (`read_file`, `list_dir`, `read_image`). 
 agent run shell commands, opt in explicitly:
 
 ```sh
-DEVICEBRIDGE_EXEC=1 devicebridge-agent up --gateway https://gw.vivekmalipatel.com
+DEVICEBRIDGE_EXEC=1 devicebridge-agent up --gateway https://gw.vectoropus.ai
 ```
 
 This turns on `bash`, `bash_output`, `kill_bash`. Relaunch **without** `DEVICEBRIDGE_EXEC=1`
@@ -91,7 +91,7 @@ To let the agent **see your screen and move the mouse/keyboard** — take a scre
 and type — opt in explicitly:
 
 ```sh
-DEVICEBRIDGE_REMOTE_CONTROL=1 devicebridge-agent up --gateway https://gw.vivekmalipatel.com
+DEVICEBRIDGE_REMOTE_CONTROL=1 devicebridge-agent up --gateway https://gw.vectoropus.ai
 ```
 
 This turns on `take_screenshot`, `mouse_move`, `mouse_click`, `key_tap`, `type_text`. It's a
@@ -115,7 +115,7 @@ relay into an SSH server inside the agent process.
 It is **off unless you ask for it**, and you choose which capabilities to grant:
 
 ```sh
-DEVICEBRIDGE_SSH=sftp devicebridge-agent up --gateway https://gw.vivekmalipatel.com
+DEVICEBRIDGE_SSH=sftp devicebridge-agent up --gateway https://gw.vectoropus.ai
 ```
 
 | Capability | Grants |
@@ -193,7 +193,7 @@ State lives in `~/.devicebridge/`:
 
 ```sh
 rm -f ~/.devicebridge/token.json
-devicebridge-agent up --gateway https://gw.vivekmalipatel.com
+devicebridge-agent up --gateway https://gw.vectoropus.ai
 ```
 
 **Full reset** — brand-new device identity (a new id; the old row is left behind and reaped
@@ -201,7 +201,7 @@ automatically):
 
 ```sh
 rm -f ~/.devicebridge/token.json ~/.devicebridge/device.key
-devicebridge-agent up --gateway https://gw.vivekmalipatel.com
+devicebridge-agent up --gateway https://gw.vectoropus.ai
 ```
 
 **Remove a device** from your account: delete it in the app's **Settings → Devices** (trash
