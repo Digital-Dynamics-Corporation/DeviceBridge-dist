@@ -1,27 +1,27 @@
 class DevicebridgeAgent < Formula
   desc "Connects this machine to VectorOpus as a DeviceBridge device"
   homepage "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist"
-  version "0.5.21"
+  version "0.5.22"
 
   on_macos do
     on_arm do
-      url "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/download/v0.5.21/devicebridge-agent-darwin-arm64"
-      sha256 "47ddd1666158627e7e5742f557797e48db6b0506512ad6097d096a5eda84acdb"
+      url "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/download/v0.5.22/devicebridge-agent-darwin-arm64"
+      sha256 "a1fc81d81850f1ae9ede0a5986456b1b56ef979dff2c76c50de5b53295fcb63a"
     end
     on_intel do
-      url "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/download/v0.5.21/devicebridge-agent-darwin-amd64"
-      sha256 "7080b43387ce9df505c3c464c38afd765f0616c8fda242a5699e30a2fea776fc"
+      url "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/download/v0.5.22/devicebridge-agent-darwin-amd64"
+      sha256 "414deb396d9410a93a37ead572562947f2b2ee32733e56df10fe66a12e5aa5f8"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/download/v0.5.21/devicebridge-agent-linux-arm64"
-      sha256 "2f7252e8b2ab49a004b50fa410f4a32f5c416a540667dc3898174e0c1390b893"
+      url "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/download/v0.5.22/devicebridge-agent-linux-arm64"
+      sha256 "fc1d482bd543db50d8342137ebdb4f91a777f174e4e27d3fdcf5cd7e02f03454"
     end
     on_intel do
-      url "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/download/v0.5.21/devicebridge-agent-linux-amd64"
-      sha256 "60432d40ead8a594be4babd337ab3b2304fc46b8dc0cd4dbba817ace616796fe"
+      url "https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/download/v0.5.22/devicebridge-agent-linux-amd64"
+      sha256 "d4360e6b00e70ead2ef4848d2d6c300fab4af3e2d950f4f707b1b26ea32424bf"
     end
   end
 
