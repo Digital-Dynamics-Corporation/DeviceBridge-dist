@@ -17,6 +17,16 @@ macOS / Linux:
 curl -fsSL https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist/releases/latest/download/install.sh | sh
 ```
 
+macOS / Linux with Homebrew:
+
+```sh
+brew tap digital-dynamics-corporation/devicebridge https://github.com/Digital-Dynamics-Corporation/DeviceBridge-dist
+brew trust --formula digital-dynamics-corporation/devicebridge/devicebridge-agent
+brew install devicebridge-agent
+```
+
+`brew trust` exists from Homebrew 5.1.15; on an older Homebrew skip that line.
+
 Windows (PowerShell):
 
 ```powershell
